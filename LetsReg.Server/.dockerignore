@@ -1,0 +1,59 @@
+# .NET specific
+**/bin/
+**/obj/
+**/out/
+*.db
+*.db-shm
+*.db-wal
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+build/
+bld/
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio
+.vs/
+*.vsidx
+*.vssscc
+.vscode/
+
+# Documentation and logs
+*.md
+*.log
+*.txt
+!README.md
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Environment
+.env
+.env.*
+
+# Data
+Data/
+data/
+weather.db*
+
+# Migrations (keep them)
+!**/Migrations/**

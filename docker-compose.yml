@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Backend .NET API
+  backend:
+    build:
+      context: .
+      dockerfile: LetsReg.Server/Dockerfile
+    container_name: letsreg-backend
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - ConnectionStrings__DefaultConnection=Data Source=/app/data/weather.db
+      - JwtSettings__Secret=${JWT_SECRET:-YourSuperSecretKeyThatIsAtLeast32CharactersLongForHS256Algorithm}
+      - JwtSettings__Issuer=LetsRegWeatherApp
+      - JwtSettings__Audience=LetsRegWeatherAppUsers
+      - JwtSettings__ExpirationInMinutes=1440
+      - OpenWeatherSettings__ApiKey=${OPENWEATHER_API_KEY:-2957a0e9273ed110c9091da1a2048c42}
+      - OpenWeatherSettings__BaseUrl=https://api.openweathermap.org/data/2.5
+      - OpenWeatherSettings__UpdateIntervalMinutes=10
+      - OpenWeatherSettings__MaxCitiesToSync=200
+    volumes:
+      - weather-data:/app/data
+    networks:
+      - letsreg-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/WeatherForecast"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Frontend React + Nginx
+  frontend:
+    build:
+      context: .
+      dockerfile: letsreg.client/Dockerfile
+    container_name: letsreg-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - letsreg-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  letsreg-network:
+    driver: bridge
+
+volumes:
+  weather-data:
+    driver: local
